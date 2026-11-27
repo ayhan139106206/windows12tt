@@ -1,0 +1,34 @@
+
+name: Windows 11 Cloud PC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows11:
+    runs-on: windows-2025
+    timeout-minutes:۱۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰
+
+    steps:
+      - name: Check project lifetime
+        shell: pwsh
+        run: |
+          $start = [datetime]'2026-11-27'
+          $expiry = $start.AddDays(100000000)
+          Write-Host "Project lifetime: 100000000 days"
+          Write-Host "Expiry: $expiry"
+
+      - name: Show Windows information
+        shell: pwsh
+        run: |
+          Get-ComputerInfo |
+            Select-Object WindowsProductName,
+                          WindowsVersion,
+                          OsArchitecture
+          Get-CimInstance Win32_Processor |
+            Select-Object Name, NumberOfCores
+          Get-CimInstance Win32_OperatingSystem |
+            Select-Object TotalVisibleMemorySize
