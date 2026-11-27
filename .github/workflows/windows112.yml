@@ -1,33 +1,33 @@
 
-name: Windows 11 Cloud PC
+name: Windows Remote Desktop
 
-'on':
+on:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  windows11:
+  windows-remote:
     runs-on: windows-2025
-    timeout-minutes: 100000000000000000000
+    timeout-minutes:  100000000 
 
     steps:
-      - name: Check project lifetime
+      - name: Windows system information
         shell: pwsh
         run: |
-          $expiry = [datetime]'2027-03-07'
-          Write-Host "Lifetime: 100000000 days"
-          Write-Host "Configured expiry: $expiry"
-
-      - name: Show Windows information
-        shell: pwsh
-        run: |
+          Write-Host "Windows Remote Machine"
           Get-ComputerInfo |
             Select-Object WindowsProductName, WindowsVersion, OsArchitecture
 
-          Get-CimInstance Win32_Processor |
-            Select-Object Name, NumberOfCores
+      - name: Check RDP service
+        shell: pwsh
+        run: |
+          Get-Service TermService |
+            Format-Table Name, Status, StartType
 
-          Get-CimInstance Win32_OperatingSystem |
-            Select-Object TotalVisibleMemorySize
+      - name: Check RDP port
+        shell: pwsh
+        run: |
+          Get-NetTCPConnection -LocalPort 3389 `
+            -State Listen -ErrorAction SilentlyContinue
