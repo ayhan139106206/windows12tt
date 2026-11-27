@@ -1,0 +1,61 @@
+
+name: Windows 100 Days Download Machine
+
+on:
+  workflow_dispatch:
+    inputs:
+      download_url:
+        description: "Direct download link"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows-machine:
+    runs-on: windows-2025
+    timeout-minutes: 350
+
+    steps:
+      - name: Check expiration
+        shell: pwsh
+        run: |
+          $expiry = [datetime]'2027-03-07T00:00:00Z'
+          if ([datetime]::UtcNow -ge $expiry) {
+            throw "Project expired"
+          }
+          Write-Host "Windows machine is active"
+
+      - name: Install aria2
+        shell: pwsh
+        run: |
+          choco install aria2 -y --no-progress
+
+      - name: Create download folder
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force downloads
+
+      - name: High speed download
+        shell: pwsh
+        env:
+          DOWNLOAD_URL: ${{ inputs.download_url }}
+        run: |
+          aria2c `
+            -x 16 `
+            -s 16 `
+            -k 1M `
+            --max-tries=5 `
+            --retry-wait=5 `
+            --continue=true `
+            --dir=downloads `
+            "$env:DOWNLOAD_URL"
+
+      - name: Save downloaded files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Downloads
+          path: downloads/
+          retention-days: ۱۰۰۰۰۰۰۰۰۰۰۰۰۰۰۰
+          if-no-files-found: error
